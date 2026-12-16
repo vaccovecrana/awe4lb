@@ -142,6 +142,15 @@ public class A4Lb implements Closeable {
           var tcpImpl = new A4TcpSrv(srv, bkSel);
           tcpServers.put(srv.id, tcpImpl);
           scheduler.schedulePermanent(tcpImpl);
+          if (srv.tls != null) {
+            var tcpConfig = srv.tcp != null ? srv.tcp : new A4Tcp();
+            scheduler.scheduleFixed(
+              format("%s-tls-reload", srv.id),
+              tcpConfig.tlsReloadIntervalMs, TimeUnit.MILLISECONDS,
+              tcpImpl::reloadTlsIfChanged, r -> {
+              }
+            );
+          }
         }
         for (int i = 0; i < srv.match.size(); i++) {
           this.initDiscover(srv, srv.match.get(i), i, bkSel);

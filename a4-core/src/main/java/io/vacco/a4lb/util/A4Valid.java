@@ -287,6 +287,7 @@ public class A4Valid {
     ._integer(t -> t.maxConnectionsPerIp, "maxConnectionsPerIp", A4Valid::gtZero)
     ._integer(t -> t.tlsHandshakeTimeoutMs, "tlsHandshakeTimeoutMs", A4Valid::gtZero)
     ._integer(t -> t.maxTlsHandshakes, "maxTlsHandshakes", A4Valid::gtZero)
+    ._integer(t -> t.tlsReloadIntervalMs, "tlsReloadIntervalMs", A4Valid::gtZero)
     .build();
 
   private static final Validator<A4Server> A4ServerVld = ValidatorBuilder.<A4Server>of()

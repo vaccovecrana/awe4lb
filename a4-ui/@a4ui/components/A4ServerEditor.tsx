@@ -137,6 +137,14 @@ const A4ServerEditor = (props: {
                 onInput={(e: any) => patch({tcpMaxTlsHandshakes: e.target.value})}
               />
             </A4Field>
+            <A4Field label="Certificate reload poll interval (ms)" hint="Checks certificate and key files for changes.">
+              <input
+                class="a4-input"
+                inputMode="numeric"
+                value={s.tcpTlsReloadIntervalMs}
+                onInput={(e: any) => patch({tcpTlsReloadIntervalMs: e.target.value})}
+              />
+            </A4Field>
           </div>
         </div>
       )}
