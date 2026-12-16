@@ -8,10 +8,8 @@ import javax.net.ssl.SSLSocket;
 import javax.net.ssl.X509ExtendedKeyManager;
 import java.io.*;
 import java.net.Socket;
-import java.security.KeyFactory;
-import java.security.KeyStore;
-import java.security.Principal;
-import java.security.PrivateKey;
+import java.nio.charset.StandardCharsets;
+import java.security.*;
 import java.security.cert.Certificate;
 import java.security.cert.CertificateFactory;
 import java.security.cert.X509Certificate;
@@ -109,12 +107,41 @@ public class A4TlsKeyManager extends X509ExtendedKeyManager {
     }
   }
 
+  private static final List<String> KeyCheckAlgorithms = List.of(
+    "SHA256withRSA", "SHA256withECDSA", "SHA256withDSA", "Ed25519", "Ed448"
+  );
+
+  private void validateKeyPair(PrivateKey privateKey, List<X509Certificate> certificates, String alias) {
+    if (certificates.isEmpty()) {
+      throw new IllegalStateException("No certificates found for " + alias);
+    }
+    var challenge = "a4lb-key-check".getBytes(StandardCharsets.UTF_8);
+    for (var algorithm : KeyCheckAlgorithms) {
+      try {
+        var signer = Signature.getInstance(algorithm);
+        signer.initSign(privateKey);
+        signer.update(challenge);
+        var signature = signer.sign();
+        var verifier = Signature.getInstance(algorithm);
+        verifier.initVerify(certificates.get(0).getPublicKey());
+        verifier.update(challenge);
+        if (verifier.verify(signature)) {
+          return;
+        }
+      } catch (GeneralSecurityException ignored) {
+        // Try the next signature algorithm matching the private key type.
+      }
+    }
+    throw new IllegalStateException("Private key does not match certificate chain for " + alias);
+  }
+
   public void add(A4Tls tls, String alias) {
     var pemCert = new File(tls.certPath);
     var pemKey = new File(tls.keyPath);
     try {
       var certificates = loadCertificates(pemCert);
       var privateKey = loadKey(pemKey);
+      validateKeyPair(privateKey, certificates, alias);
       var entry = new KeyStore.PrivateKeyEntry(privateKey, certificates.toArray(new Certificate[0]));
       this.matchKeys.put(alias, entry);
     } catch (Exception e) {

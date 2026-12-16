@@ -112,6 +112,17 @@ tls:
   base: {certPath: "/path/to/awe4lb.pem", keyPath: "/path/to/awe4lb.key"}
 ```
 
+## Certificate/Key Reloads
+
+TLS certificate and key files are polled for changes while the server is running. The default interval is
+`15000` ms and can be configured with `tcp.tlsReloadIntervalMs`.
+
+On each check, `awe4lb` fingerprints the configured PEM files with SHA-256. If either file changed, it loads the
+complete certificate/key set into a new SSL context and verifies that each private key matches its certificate chain
+before swapping it in. If the files are temporarily invalid or mismatched, the current certificate remains active and
+the reload is retried on the next poll. New TLS connections use the updated certificate; established sessions continue
+using the context with which they connected.
+
 ## Usage
 
 - **Ciphers**: Use modern ciphers (e.g., AES-GCM) for security.

@@ -75,6 +75,7 @@ export interface ServerEntry {
   tcpMaxConnectionsPerIp: string
   tcpTlsHandshakeTimeoutMs: string
   tcpMaxTlsHandshakes: string
+  tcpTlsReloadIntervalMs: string
   udpBufferSize: string
   udpIdleTimeoutMs: string
   udpMaxSessions: string
@@ -146,6 +147,7 @@ export const emptyServer = (): ServerEntry => ({
   tcpMaxConnectionsPerIp: "512",
   tcpTlsHandshakeTimeoutMs: "5000",
   tcpMaxTlsHandshakes: "256",
+  tcpTlsReloadIntervalMs: "15000",
   udpBufferSize: "16384",
   udpIdleTimeoutMs: "60000",
   udpMaxSessions: "4096",
@@ -204,6 +206,8 @@ export const fromConfig = (cfg: A4Config | undefined, previous?: ConfigForm): Co
         ? String(srv.tcp.tlsHandshakeTimeoutMs) : "5000",
       tcpMaxTlsHandshakes: srv.tcp?.maxTlsHandshakes != null
         ? String(srv.tcp.maxTlsHandshakes) : "256",
+      tcpTlsReloadIntervalMs: srv.tcp?.tlsReloadIntervalMs != null
+        ? String(srv.tcp.tlsReloadIntervalMs) : "15000",
       udpBufferSize: srv.udp?.bufferSize != null ? String(srv.udp.bufferSize) : "16384",
       udpIdleTimeoutMs: srv.udp?.idleTimeoutMs != null ? String(srv.udp.idleTimeoutMs) : "60000",
       udpMaxSessions: srv.udp?.maxSessions != null ? String(srv.udp.maxSessions) : "4096",
@@ -358,7 +362,8 @@ const serverOf = (s: ServerEntry): A4Server => {
     out.tcp = {
       maxConnectionsPerIp: numOrUndefined(s.tcpMaxConnectionsPerIp),
       tlsHandshakeTimeoutMs: numOrUndefined(s.tcpTlsHandshakeTimeoutMs),
-      maxTlsHandshakes: numOrUndefined(s.tcpMaxTlsHandshakes)
+      maxTlsHandshakes: numOrUndefined(s.tcpMaxTlsHandshakes),
+      tlsReloadIntervalMs: numOrUndefined(s.tcpTlsReloadIntervalMs)
     }
   }
   if (s.transport === "udp") {

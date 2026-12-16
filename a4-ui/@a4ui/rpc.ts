@@ -196,9 +196,11 @@ export interface A4Tcp {
   DefaultMaxConnectionsPerIp?: number;
   DefaultTlsHandshakeTimeoutMs?: number;
   DefaultMaxTlsHandshakes?: number;
+  DefaultTlsReloadIntervalMs?: number;
   maxConnectionsPerIp?: number;
   tlsHandshakeTimeoutMs?: number;
   maxTlsHandshakes?: number;
+  tlsReloadIntervalMs?: number;
 }
 
 export interface A4Tls {

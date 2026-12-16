@@ -41,6 +41,7 @@ public class A4ConfigsTest {
       assertEquals(A4Tcp.DefaultMaxConnectionsPerIp, server.tcp.maxConnectionsPerIp);
       assertEquals(A4Tcp.DefaultTlsHandshakeTimeoutMs, server.tcp.tlsHandshakeTimeoutMs);
       assertEquals(A4Tcp.DefaultMaxTlsHandshakes, server.tcp.maxTlsHandshakes);
+      assertEquals(A4Tcp.DefaultTlsReloadIntervalMs, server.tcp.tlsReloadIntervalMs);
       assertNotNull(match.pool);
       assertNotNull(match.pool.hosts);
       assertTrue(match.pool.hosts.isEmpty());
@@ -123,6 +124,13 @@ public class A4ConfigsTest {
       var cfg = validConfig("cfg-tcp");
       cfg.servers.get(0).tcp = new A4Tcp();
       cfg.servers.get(0).tcp.maxConnectionsPerIp = 0;
+      assertFalse(io.vacco.a4lb.util.A4Valid.validate(cfg).isEmpty());
+    });
+
+    it("Rejects invalid TLS reload intervals", () -> {
+      var cfg = validConfig("cfg-tls-reload");
+      cfg.servers.get(0).tcp = new A4Tcp();
+      cfg.servers.get(0).tcp.tlsReloadIntervalMs = 0;
       assertFalse(io.vacco.a4lb.util.A4Valid.validate(cfg).isEmpty());
     });
   }
